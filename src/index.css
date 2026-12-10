@@ -2,17 +2,48 @@
 
 @layer base {
   body {
-    @apply bg-gray-900 text-white antialiased m-0 p-0;
+    @apply bg-gray-950 text-gray-200 antialiased m-0 p-0;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    /* POZOR: Zkontroluj, že máš ve složce src/assets soubor bg-colony.jpg */
+    background-image: 
+      radial-gradient(circle at center, rgba(20, 15, 10, 0.7) 0%, rgba(5, 5, 8, 0.95) 100%),
+      url('./assets/bg-colony.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    min-height: 100vh;
   }
 }
 
-/* Vylepšení pro tlačítka, aby šla lépe mačkat */
-button {
-  user-select: none;
+/* Efekt pro tlačítka - vypadají jako kov/živá tkáň */
+.btn-bio {
+  @apply relative overflow-hidden transition-all duration-200;
+  box-shadow: inset 0 0 10px rgba(245, 158, 11, 0.1), 0 4px 6px rgba(0, 0, 0, 0.5);
 }
 
-/* Jemná animace pro čísla biomasy, aby tolik neskákala */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+.btn-bio:hover {
+  box-shadow: inset 0 0 20px rgba(245, 158, 11, 0.3), 0 4px 12px rgba(245, 158, 11, 0.2);
+  transform: translateY(-1px);
+}
+
+.btn-bio:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 0 15px rgba(245, 158, 11, 0.5);
+}
+
+/* Jemná animace pro obrázky budov */
+@keyframes bio-pulse {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 5px rgba(245, 158, 11, 0.2)); }
+  50% { filter: brightness(1.2) drop-shadow(0 0 15px rgba(245, 158, 11, 0.6)); }
+}
+
+.animate-bio-pulse {
+  animation: bio-pulse 3s ease-in-out infinite;
+}
+
+/* Průsvitné sklo pro panely - aby přes ně bylo vidět pozadí */
+.glass-panel {
+  @apply bg-black/60 backdrop-blur-md border border-amber-900/40 rounded-xl;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0,0,0,0.5);
 }

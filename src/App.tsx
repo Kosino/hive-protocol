@@ -10,6 +10,12 @@ import {
 import type { User } from '@supabase/supabase-js'
 import type { PlayerStats } from './lib/types'
 
+// --- IMPORTY OBRÁZKŮ ---
+// Ujisti se, že soubory mají přesně tyto názvy a jsou ve složce src/assets
+import iconChamber from './assets/icon-chamber.jpg'
+import iconCore from './assets/icon-core.jpg'
+import iconOrbital from './assets/icon-orbital.jpg'
+
 function App() {
   const [user, setUser] = useState<User | null>(null)
   const [stats, setStats] = useState<PlayerStats | null>(null)
@@ -150,17 +156,17 @@ function App() {
     await supabase.auth.signOut()
   }
 
-  if (loading) return <div className="p-8 text-white">Načítám...</div>
+  if (loading) return <div className="p-8 text-white">Načítám systémy...</div>
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-900">
-        <div className="bg-gray-800 p-8 rounded-lg w-96 shadow-xl border border-gray-700">
-          <h1 className="text-2xl text-amber-400 mb-6 font-bold tracking-wider">Hive Protocol</h1>
-          <input type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-2 mb-3 rounded bg-gray-700 text-white border border-gray-600 focus:outline-none focus:border-amber-500" />
-          <input type="password" placeholder="Heslo" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full p-2 mb-3 rounded bg-gray-700 text-white border border-gray-600 focus:outline-none focus:border-amber-500" />
-          <button onClick={() => supabase.auth.signInWithPassword({email, password})} className="w-full bg-amber-600 text-white p-2 rounded mb-2 hover:bg-amber-500 transition-colors">Přihlásit se</button>
-          <button onClick={() => supabase.auth.signUp({email, password})} className="w-full bg-gray-600 text-white p-2 rounded hover:bg-gray-500 transition-colors">Registrovat se</button>
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="glass-panel p-8 rounded-xl w-96 shadow-2xl">
+          <h1 className="text-3xl text-amber-500 mb-8 font-black tracking-widest text-center uppercase" style={{ textShadow: '0 0 15px rgba(245,158,11,0.5)' }}>Hive Protocol</h1>
+          <input type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-3 mb-4 rounded bg-black/50 text-white border border-gray-700 focus:outline-none focus:border-amber-500 transition-colors" />
+          <input type="password" placeholder="Heslo" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full p-3 mb-4 rounded bg-black/50 text-white border border-gray-700 focus:outline-none focus:border-amber-500 transition-colors" />
+          <button onClick={() => supabase.auth.signInWithPassword({email, password})} className="btn-bio w-full bg-amber-700 text-white p-3 rounded mb-3 font-bold hover:bg-amber-600">Přihlásit se</button>
+          <button onClick={() => supabase.auth.signUp({email, password})} className="w-full bg-transparent border border-gray-600 text-gray-400 p-3 rounded hover:text-white hover:border-gray-400 transition-colors">Registrovat se</button>
         </div>
       </div>
     )
@@ -171,121 +177,146 @@ function App() {
   const currentProduction = calculateProduction(stats.buildings, stats.stability)
 
   return (
-    <div className="min-h-screen bg-gray-900 p-4 md:p-8 text-white font-sans">
+    <div className="min-h-screen p-4 md:p-8 font-sans">
       
       {offlineEarnings && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-800 p-8 rounded-lg max-w-md w-full border border-amber-500 shadow-2xl text-center">
-            <h2 className="text-2xl text-amber-400 font-bold mb-4">Vítej zpět!</h2>
-            <p className="text-gray-300 mb-2">Tvůj organismus pracoval i v tvé nepřítomnosti.</p>
-            <div className="text-3xl text-amber-300 font-bold my-6">+{Math.floor(offlineEarnings)} B</div>
-            <button onClick={() => setOfflineEarnings(null)} className="w-full bg-amber-600 hover:bg-amber-500 text-white py-3 rounded-lg font-bold transition-colors">
-              Pokračovat
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="glass-panel p-8 rounded-xl max-w-md w-full border border-amber-500 shadow-[0_0_50px_rgba(245,158,11,0.2)] text-center">
+            <h2 className="text-3xl text-amber-400 font-black mb-2 uppercase tracking-widest">Vítej zpět</h2>
+            <p className="text-gray-400 mb-6">Tvůj organismus pracoval i v tvé nepřítomnosti.</p>
+            <div className="text-5xl text-amber-300 font-black my-8 tabular-nums" style={{ textShadow: '0 0 20px rgba(245,158,11,0.5)' }}>+{Math.floor(offlineEarnings)}</div>
+            <button onClick={() => setOfflineEarnings(null)} className="btn-bio w-full bg-amber-600 hover:bg-amber-500 text-black py-4 rounded-lg font-black tracking-widest">
+              POKRAČOVAT
             </button>
           </div>
         </div>
       )}
 
-      <div className="flex justify-between items-center mb-8 bg-gray-800 p-4 rounded-lg shadow-lg border border-gray-700">
-        <h1 className="text-2xl text-amber-400 font-bold tracking-wider">
-          Hive Protocol <span className="text-sm text-gray-400 ml-2 bg-gray-900 px-2 py-1 rounded">Věk {stats.age}</span>
-        </h1>
+      {/* HLAVIČKA */}
+      <div className="glass-panel flex justify-between items-center p-4 mb-8 max-w-5xl mx-auto">
+        <div className="flex items-center gap-4">
+          <h1 className="text-2xl md:text-3xl text-amber-500 font-black tracking-widest uppercase" style={{ textShadow: '0 0 10px rgba(245,158,11,0.5)' }}>
+            Hive Protocol
+          </h1>
+          <div className="px-3 py-1 bg-amber-900/30 border border-amber-700/50 rounded-full text-xs text-amber-300 font-bold">
+            VĚK {stats.age}
+          </div>
+        </div>
         <div className="flex gap-4 items-center">
-          <span className="text-sm text-gray-400 hidden md:inline">{user.email}</span>
-          <button onClick={handleSignOut} className="text-sm bg-gray-700 px-3 py-1 rounded hover:bg-gray-600 transition">Odhlásit</button>
+          <span className="text-sm text-gray-400 font-mono hidden md:inline">{user.email}</span>
+          <button onClick={handleSignOut} className="text-sm bg-black/50 border border-gray-700 px-4 py-2 rounded-lg hover:border-amber-500 hover:text-amber-400 transition-colors">Odhlásit</button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         
+        {/* LEVÝ PANEL - ZDROJE */}
         <div className="md:col-span-1 space-y-4">
-          <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 shadow-lg relative overflow-hidden">
-            <div className="text-sm text-gray-400 mb-1">Biomasa (B)</div>
-            <div className="text-4xl text-amber-400 font-bold mb-1 tabular-nums">
+          <div className="glass-panel p-6 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+            <div className="text-sm text-amber-500/80 uppercase tracking-widest mb-1 font-bold">Biomasa</div>
+            <div className="text-5xl text-amber-400 font-black mb-1 tabular-nums" style={{ textShadow: '0 0 15px rgba(245,158,11,0.6)' }}>
               {Math.floor(stats.biomass)}
             </div>
-            <div className="text-sm text-green-400 mb-4 font-mono">
-              +{currentProduction.toFixed(1)} / sekunda
+            <div className="text-sm text-amber-300/60 mb-6 font-mono font-bold">
+              +{currentProduction.toFixed(1)} B / sekunda
             </div>
-            <button onClick={handleCollect} className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-4 px-4 rounded-lg text-lg transition-colors active:scale-95 shadow-md">
-              Sběr biomasy (+{stats.age >= 2 ? 2 : 1})
+            <button onClick={handleCollect} className="btn-bio w-full bg-gradient-to-b from-amber-600 to-amber-800 text-white font-black py-4 rounded-lg text-lg border border-amber-500/50">
+              TĚŽIT BIOMASU (+{stats.age >= 2 ? 2 : 1})
             </button>
           </div>
 
-          <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 shadow-lg">
-            <div className="flex justify-between items-center mb-1">
-              <div className="text-sm text-gray-400">Stabilita (S)</div>
-              {stats.stability < 1.0 && <span className="text-xs text-red-400 font-bold animate-pulse">Nízká produkce!</span>}
+          <div className="glass-panel p-6">
+            <div className="flex justify-between items-end mb-2">
+              <div className="text-sm text-blue-400 uppercase tracking-widest font-bold">Stabilita</div>
+              <div className={`text-3xl font-bold tabular-nums ${stats.stability < 1.0 ? 'text-red-500 animate-pulse' : 'text-blue-300'}`} style={{ textShadow: stats.stability >= 1.0 ? '0 0 10px rgba(59,130,246,0.5)' : '0 0 10px rgba(239,68,68,0.8)' }}>
+                {stats.stability.toFixed(2)}
+              </div>
             </div>
-            <div className={`text-2xl font-bold tabular-nums ${stats.stability < 1.0 ? 'text-red-400' : 'text-green-400'}`}>
-              {stats.stability.toFixed(2)}
+            <div className="w-full bg-black/50 rounded-full h-2 mt-4 overflow-hidden border border-gray-800">
+              <div className={`h-full transition-all duration-500 ${stats.stability < 1.0 ? 'bg-red-600' : 'bg-blue-500'}`} style={{ width: `${Math.min(100, (stats.stability / 2.0) * 100)}%` }}></div>
             </div>
           </div>
           
-          <button onClick={handleReset} className="w-full text-xs text-red-400/50 hover:text-red-400 py-2 transition-colors">
-            Resetovat postup
+          <button onClick={handleReset} className="w-full text-xs text-red-500/40 hover:text-red-400 py-2 transition-colors font-mono uppercase tracking-widest">
+            [ Smazat kolonii ]
           </button>
         </div>
 
+        {/* PRAVÝ PANEL - BUDOVY */}
         <div className="md:col-span-2 space-y-4">
-          <h2 className="text-xl text-gray-300 font-bold mb-2">Stavby</h2>
+          <h2 className="text-xl text-gray-400 font-bold mb-4 uppercase tracking-widest border-b border-gray-800 pb-2">Dostupné struktury</h2>
           
-          <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 shadow-lg flex justify-between items-center">
-            <div>
+          {/* Fermentační komora */}
+          <div className="glass-panel p-4 flex gap-4 items-center hover:bg-black/80 transition-colors group">
+            <div className="w-24 h-24 rounded-lg bg-black border border-gray-700 overflow-hidden shrink-0 relative">
+               <img src={iconChamber} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" alt="Komora" />
+            </div>
+            <div className="flex-grow">
               <div className="text-lg font-bold text-amber-300">Fermentační komora</div>
-              <div className="text-sm text-gray-400">+0.5 B/s | -0.02 S</div>
-              <div className="mt-1 text-white font-bold">Postaveno: {stats.buildings['fermentation_chamber'] || 0}</div>
+              <div className="text-sm text-gray-400 mb-1">+0.5 B/s | <span className="text-red-400">-0.02 S</span></div>
+              <div className="text-xs text-gray-500 font-mono">Postaveno: {stats.buildings['fermentation_chamber'] || 0}</div>
             </div>
             <button 
               onClick={() => handleBuild('fermentation_chamber', 10)}
               disabled={stats.biomass < getBuildingCost(10, stats.buildings['fermentation_chamber'] || 0)}
-              className={`px-6 py-3 rounded-lg font-bold transition-all shadow-md ${stats.biomass >= getBuildingCost(10, stats.buildings['fermentation_chamber'] || 0) ? 'bg-green-600 hover:bg-green-500 text-white active:scale-95' : 'bg-gray-700 text-gray-500 cursor-not-allowed'}`}
+              className={`btn-bio px-6 py-3 rounded-lg font-bold min-w-[120px] ${stats.biomass >= getBuildingCost(10, stats.buildings['fermentation_chamber'] || 0) ? 'bg-green-900/80 border border-green-500/50 text-green-300 hover:bg-green-800' : 'bg-gray-800 border border-gray-700 text-gray-500 cursor-not-allowed'}`}
             >
-              Postavit <br/><span className="text-sm font-normal">({getBuildingCost(10, stats.buildings['fermentation_chamber'] || 0)} B)</span>
+              POSTAVIT <br/><span className="text-sm font-normal opacity-70">({getBuildingCost(10, stats.buildings['fermentation_chamber'] || 0)} B)</span>
             </button>
           </div>
 
-          <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 shadow-lg flex justify-between items-center">
-            <div>
+          {/* Jádro */}
+          <div className="glass-panel p-4 flex gap-4 items-center hover:bg-black/80 transition-colors group">
+            <div className="w-24 h-24 rounded-lg bg-black border border-gray-700 overflow-hidden shrink-0 relative animate-bio-pulse">
+               <img src={iconCore} className="w-full h-full object-cover" alt="Jádro" />
+            </div>
+            <div className="flex-grow">
               <div className="text-lg font-bold text-blue-300">Jádro</div>
-              <div className="text-sm text-gray-400">+0.15 S</div>
-              <div className="mt-1 text-white font-bold">Postaveno: {stats.buildings['core'] || 0}</div>
+              <div className="text-sm text-gray-400 mb-1"><span className="text-green-400">+0.15 S</span></div>
+              <div className="text-xs text-gray-500 font-mono">Postaveno: {stats.buildings['core'] || 0}</div>
             </div>
             <button 
               onClick={() => handleBuild('core', 50)}
               disabled={stats.biomass < getBuildingCost(50, stats.buildings['core'] || 0)}
-              className={`px-6 py-3 rounded-lg font-bold transition-all shadow-md ${stats.biomass >= getBuildingCost(50, stats.buildings['core'] || 0) ? 'bg-blue-600 hover:bg-blue-500 text-white active:scale-95' : 'bg-gray-700 text-gray-500 cursor-not-allowed'}`}
+              className={`btn-bio px-6 py-3 rounded-lg font-bold min-w-[120px] ${stats.biomass >= getBuildingCost(50, stats.buildings['core'] || 0) ? 'bg-blue-900/80 border border-blue-500/50 text-blue-300 hover:bg-blue-800' : 'bg-gray-800 border border-gray-700 text-gray-500 cursor-not-allowed'}`}
             >
-              Postavit <br/><span className="text-sm font-normal">({getBuildingCost(50, stats.buildings['core'] || 0)} B)</span>
+              POSTAVIT <br/><span className="text-sm font-normal opacity-70">({getBuildingCost(50, stats.buildings['core'] || 0)} B)</span>
             </button>
           </div>
 
+          {/* VĚK 2 BUDOVY */}
           {stats.age >= 2 && (
-            <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 shadow-lg flex justify-between items-center">
-              <div>
+            <div className="glass-panel p-4 flex gap-4 items-center hover:bg-black/80 transition-colors group border-purple-900/50 shadow-[0_0_20px_rgba(168,85,247,0.1)]">
+              <div className="w-24 h-24 rounded-lg bg-black border border-purple-700 overflow-hidden shrink-0 relative animate-bio-pulse">
+                 <img src={iconOrbital} className="w-full h-full object-cover" alt="Orbitální úl" />
+              </div>
+              <div className="flex-grow">
                 <div className="text-lg font-bold text-purple-300">Orbitální úl</div>
-                <div className="text-sm text-gray-400">+5.0 B/s | -0.10 S</div>
-                <div className="mt-1 text-white font-bold">Postaveno: {stats.buildings['orbital_hive'] || 0}</div>
+                <div className="text-sm text-gray-400 mb-1">+5.0 B/s | <span className="text-red-400">-0.10 S</span></div>
+                <div className="text-xs text-gray-500 font-mono">Postaveno: {stats.buildings['orbital_hive'] || 0}</div>
               </div>
               <button 
                 onClick={() => handleBuild('orbital_hive', 500)}
                 disabled={stats.biomass < getBuildingCost(500, stats.buildings['orbital_hive'] || 0)}
-                className={`px-6 py-3 rounded-lg font-bold transition-all shadow-md ${stats.biomass >= getBuildingCost(500, stats.buildings['orbital_hive'] || 0) ? 'bg-purple-600 hover:bg-purple-500 text-white active:scale-95' : 'bg-gray-700 text-gray-500 cursor-not-allowed'}`}
+                className={`btn-bio px-6 py-3 rounded-lg font-bold min-w-[120px] ${stats.biomass >= getBuildingCost(500, stats.buildings['orbital_hive'] || 0) ? 'bg-purple-900/80 border border-purple-500/50 text-purple-300 hover:bg-purple-800' : 'bg-gray-800 border border-gray-700 text-gray-500 cursor-not-allowed'}`}
               >
-                Postavit <br/><span className="text-sm font-normal">({getBuildingCost(500, stats.buildings['orbital_hive'] || 0)} B)</span>
+                POSTAVIT <br/><span className="text-sm font-normal opacity-70">({getBuildingCost(500, stats.buildings['orbital_hive'] || 0)} B)</span>
               </button>
             </div>
           )}
 
+          {/* EVOLUCE */}
           {stats.age === 1 && (
-            <div className="bg-gray-800/50 p-6 rounded-lg border border-amber-500/30 border-dashed flex flex-col justify-center items-center h-32 mt-8 transition-all hover:bg-gray-800/80">
-              <span className="text-gray-400 mb-2">Dosažení Věku 2 vyžaduje 1000 B.</span>
+            <div className="glass-panel p-8 flex flex-col justify-center items-center mt-8 relative overflow-hidden">
+              <div className="absolute inset-0 bg-amber-500/5 animate-pulse pointer-events-none"></div>
+              <span className="text-gray-400 mb-4 uppercase tracking-widest text-sm text-center">K evoluci do Věku 2 potřebuješ 1000 B.</span>
               <button 
                 onClick={handleAgeUp}
                 disabled={stats.biomass < 1000}
-                className={`px-8 py-3 rounded-lg font-bold text-lg transition-all shadow-lg ${stats.biomass >= 1000 ? 'bg-amber-500 hover:bg-amber-400 text-gray-900 animate-bounce' : 'bg-gray-700 text-gray-500 cursor-not-allowed'}`}
+                className={`btn-bio px-12 py-4 rounded-xl font-black text-xl tracking-widest transition-all ${stats.biomass >= 1000 ? 'bg-gradient-to-b from-amber-500 to-amber-700 text-black shadow-[0_0_30px_rgba(245,158,11,0.5)]' : 'bg-gray-800 border border-gray-700 text-gray-600 cursor-not-allowed'}`}
               >
-                EVOLVOVAT DO VĚKU 2
+                EVOLVOVAT
               </button>
             </div>
           )}
