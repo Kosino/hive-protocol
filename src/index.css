@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-gray-900 text-white antialiased m-0 p-0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Vylepšení pro tlačítka, aby šla lépe mačkat */
+button {
+  user-select: none;
+}
+
+/* Jemná animace pro čísla biomasy, aby tolik neskákala */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
