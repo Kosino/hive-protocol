@@ -16,7 +16,6 @@ function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [offlineEarnings, setOfflineEarnings] = useState<number | null>(null)
   
   const lastSaveRef = useRef<number>(Date.now())
@@ -33,10 +32,23 @@ function App() {
     return () => subscription.unsubscribe()
   }, [])
 
+  const saveStatsToDB = async (currentStats: PlayerStats) => {
+    if (!user) return
+    await updatePlayerStats(user.id, {
+      biomass: currentStats.biomass,
+      stability: currentStats.stability,
+      total_biomass_earned: currentStats.total_biomass_earned,
+      age: currentStats.age,
+      buildings: currentStats.buildings,
+      last_logout_at: new Date().toISOString()
+    })
+    lastSaveRef.current = Date.now()
+  }
+
   // Načtení + offline progres
   useEffect(() => {
     if (!user) { setStats(null); return }
-    loadPlayerStats(user.id).then((loadedStats) => {
+    loadPlayerStats(user.id).then((loadedStats: PlayerStats | null) => {
       if (loadedStats) {
         const prod = calculateProduction(loadedStats.buildings, loadedStats.stability)
         const { earned, effectiveSeconds } = calculateOfflineEarnings(loadedStats.last_logout_at, prod)
@@ -57,24 +69,11 @@ function App() {
     })
   }, [user])
 
-  const saveStatsToDB = async (currentStats: PlayerStats) => {
-    if (!user) return
-    await updatePlayerStats(user.id, {
-      biomass: currentStats.biomass,
-      stability: currentStats.stability,
-      total_biomass_earned: currentStats.total_biomass_earned,
-      age: currentStats.age,
-      buildings: currentStats.buildings,
-      last_logout_at: new Date().toISOString()
-    })
-    lastSaveRef.current = Date.now()
-  }
-
   // Herní smyčka
   useEffect(() => {
     if (!stats || !user) return
     const interval = setInterval(() => {
-      setStats((prevStats) => {
+      setStats((prevStats: PlayerStats | null) => {
         if (!prevStats) return prevStats
         const production = calculateProduction(prevStats.buildings, prevStats.stability)
         const newStats = {
@@ -116,7 +115,7 @@ function App() {
     if (stats.biomass < cost) return
 
     const newBuildings = { ...stats.buildings, [type]: currentCount + 1 }
-    const newStability = calculateStability(newBuildings) // Automatický přepočet
+    const newStability = calculateStability(newBuildings)
 
     const newStats = { ...stats, biomass: stats.biomass - cost, buildings: newBuildings, stability: newStability }
     setStats(newStats)
@@ -160,7 +159,6 @@ function App() {
           <h1 className="text-2xl text-amber-400 mb-6 font-bold tracking-wider">Hive Protocol</h1>
           <input type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-2 mb-3 rounded bg-gray-700 text-white border border-gray-600 focus:outline-none focus:border-amber-500" />
           <input type="password" placeholder="Heslo" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full p-2 mb-3 rounded bg-gray-700 text-white border border-gray-600 focus:outline-none focus:border-amber-500" />
-          {error && <p className="text-red-400 text-sm mb-3">{error}</p>}
           <button onClick={() => supabase.auth.signInWithPassword({email, password})} className="w-full bg-amber-600 text-white p-2 rounded mb-2 hover:bg-amber-500 transition-colors">Přihlásit se</button>
           <button onClick={() => supabase.auth.signUp({email, password})} className="w-full bg-gray-600 text-white p-2 rounded hover:bg-gray-500 transition-colors">Registrovat se</button>
         </div>
@@ -175,7 +173,6 @@ function App() {
   return (
     <div className="min-h-screen bg-gray-900 p-4 md:p-8 text-white font-sans">
       
-      {/* MODÁLNÍ OKNO PRO OFFLINE VÝNOS */}
       {offlineEarnings && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <div className="bg-gray-800 p-8 rounded-lg max-w-md w-full border border-amber-500 shadow-2xl text-center">
@@ -201,7 +198,6 @@ function App() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         
-        {/* LEVÝ PANEL - ZDROJE */}
         <div className="md:col-span-1 space-y-4">
           <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 shadow-lg relative overflow-hidden">
             <div className="text-sm text-gray-400 mb-1">Biomasa (B)</div>
@@ -231,11 +227,9 @@ function App() {
           </button>
         </div>
 
-        {/* PRAVÝ PANEL - BUDOVY */}
         <div className="md:col-span-2 space-y-4">
           <h2 className="text-xl text-gray-300 font-bold mb-2">Stavby</h2>
           
-          {/* Fermentační komora */}
           <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 shadow-lg flex justify-between items-center">
             <div>
               <div className="text-lg font-bold text-amber-300">Fermentační komora</div>
@@ -251,7 +245,6 @@ function App() {
             </button>
           </div>
 
-          {/* Jádro */}
           <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 shadow-lg flex justify-between items-center">
             <div>
               <div className="text-lg font-bold text-blue-300">Jádro</div>
@@ -267,7 +260,6 @@ function App() {
             </button>
           </div>
 
-          {/* VĚK 2 BUDOVY */}
           {stats.age >= 2 && (
             <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 shadow-lg flex justify-between items-center">
               <div>
@@ -285,7 +277,6 @@ function App() {
             </div>
           )}
 
-          {/* EVOLUCE */}
           {stats.age === 1 && (
             <div className="bg-gray-800/50 p-6 rounded-lg border border-amber-500/30 border-dashed flex flex-col justify-center items-center h-32 mt-8 transition-all hover:bg-gray-800/80">
               <span className="text-gray-400 mb-2">Dosažení Věku 2 vyžaduje 1000 B.</span>

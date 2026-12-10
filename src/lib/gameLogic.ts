@@ -1,10 +1,7 @@
-import type { PlayerStats } from './types'
-
 export const getBuildingCost = (basePrice: number, count: number) => {
   return Math.floor(basePrice * Math.pow(1.15, count))
 }
 
-// Přidáno Jádro (core)
 export const calculateStability = (buildings: Record<string, number>) => {
   const ferm = buildings['fermentation_chamber'] || 0
   const orbital = buildings['orbital_hive'] || 0
